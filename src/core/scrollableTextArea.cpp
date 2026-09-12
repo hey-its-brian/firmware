@@ -156,21 +156,19 @@ void ScrollableTextArea::addLine(const String &text) {
     }
 
     String buff;
-    size_t start = 0;
+    String remaining = text;
+    if (remaining.endsWith("\r")) remaining.remove(remaining.length() - 1);
     bool firstLine = true;
 
-    // Automatically split into multiple lines
-    while (start < text.length()) {
-        size_t len = _maxCharactersPerLine;
+    // Automatically split into multiple lines, never in the middle of a word
+    while (remaining.length() > 0) {
+        int len = _maxCharactersPerLine;
 
         if (!firstLine && _indentWrappedLines) {
-            buff = " " + text.substring(start, start + len - 1); // Reduce length for space
-            start += len - 1;
+            buff = " " + takeWrappedLine(remaining, len - 1); // Reduce length for space
         } else {
-            buff = text.substring(start, start + len);
-            start += len;
+            buff = takeWrappedLine(remaining, len);
         }
-        if (buff.endsWith("\r")) buff.remove(buff.length() - 1);
 
         linesBuffer.emplace_back(buff);
         firstLine = false;

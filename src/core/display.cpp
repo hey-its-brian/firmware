@@ -138,31 +138,40 @@ bool wakeUpScreen() {
 ** Function name: wrapText
 ** Description:   Wrap text to fit within a maximum width, returning vector of lines
 ***************************************************************************************/
+String takeWrappedLine(String &remaining, int maxChars) {
+    if (maxChars <= 0 || (int)remaining.length() <= maxChars) {
+        String line = remaining;
+        remaining = "";
+        return line;
+    }
+    // Look for the right-most break point that keeps the line within maxChars: a space (dropped)
+    // or a hyphen / underscore (kept at the end of the line).
+    for (int i = maxChars; i >= 1; i--) {
+        if (remaining[i] == ' ') {
+            String line = remaining.substring(0, i);
+            int next = i;
+            while (next < (int)remaining.length() && remaining[next] == ' ') next++;
+            remaining = remaining.substring(next);
+            return line;
+        }
+        if (remaining[i - 1] == '-' || remaining[i - 1] == '_') {
+            String line = remaining.substring(0, i);
+            remaining = remaining.substring(i);
+            return line;
+        }
+    }
+    // Single word longer than the line: split it, keeping every character.
+    String line = remaining.substring(0, maxChars);
+    remaining = remaining.substring(maxChars);
+    return line;
+}
+
 std::vector<String> wrapText(const String &text, int maxCharsPerLine) {
     std::vector<String> lines;
     if (maxCharsPerLine <= 0) return lines;
 
     String remaining = text;
-    while (remaining.length() > 0) {
-        if (remaining.length() <= maxCharsPerLine) {
-            lines.push_back(remaining);
-            break;
-        }
-        // Find last space within maxCharsPerLine
-        int splitPos = -1;
-        for (int i = maxCharsPerLine - 1; i >= 0; i--) {
-            if (remaining[i] == ' ' || remaining[i] == '-' || remaining[i] == '_') {
-                splitPos = i;
-                break;
-            }
-        }
-        if (splitPos <= 0) {
-            // No word boundary found, force split at max
-            splitPos = maxCharsPerLine;
-        }
-        lines.push_back(remaining.substring(0, splitPos));
-        remaining = remaining.substring(splitPos + 1);
-    }
+    while (remaining.length() > 0) lines.push_back(takeWrappedLine(remaining, maxCharsPerLine));
     return lines;
 }
 
@@ -445,15 +454,12 @@ void padprintln(const String &s, int16_t padx) {
         return;
     }
 
-    String buff;
-    size_t start = 0;
-    int _maxCharsInLine = (tftWidth - (padx + 1) * BORDER_PAD_X) / (FP * LW);
+    int _maxCharsInLine = (tftWidth - (padx + 1) * BORDER_PAD_X) / (tft.getTextSize() * LW);
 
-    // automatically split into multiple lines
-    while (!(buff = s.substring(start, start + _maxCharsInLine)).isEmpty()) {
+    // automatically split into multiple lines, never in the middle of a word
+    for (const String &line : wrapText(s, _maxCharsInLine)) {
         tft.setCursor(padx * BORDER_PAD_X, tft.getCursorY());
-        tft.println(buff);
-        start += buff.length();
+        tft.println(line);
     }
 }
 void padprintln(const char str[], int16_t padx) {
@@ -463,16 +469,7 @@ void padprintln(const char str[], int16_t padx) {
         return;
     }
 
-    String buff;
-    size_t start = 0;
-    int _maxCharsInLine = (tftWidth - (padx + 1) * BORDER_PAD_X) / (FP * LW);
-
-    // automatically split into multiple lines
-    while (!(buff = String(str).substring(start, start + _maxCharsInLine)).isEmpty()) {
-        tft.setCursor(padx * BORDER_PAD_X, tft.getCursorY());
-        tft.println(buff);
-        start += buff.length();
-    }
+    padprintln(String(str), padx);
 }
 void padprintln(char c, int16_t padx) {
     tft.setCursor(padx * BORDER_PAD_X, tft.getCursorY());

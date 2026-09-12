@@ -28,6 +28,12 @@ struct Opt_Coord {
 };
 void displayScrollingText(const String &text, Opt_Coord &coord, bool highlight = false);
 
+// Word-aware line breaking. takeWrappedLine() cuts the first line that fits in maxChars off the
+// front of `remaining` (breaking at a space, hyphen or underscore, or mid-word only when a single
+// word is longer than the line); wrapText() applies it to a whole string.
+String takeWrappedLine(String &remaining, int maxChars);
+std::vector<String> wrapText(const String &text, int maxCharsPerLine);
+
 #if !defined(LITE_VERSION)
 
 #include <AnimatedGIF.h>
