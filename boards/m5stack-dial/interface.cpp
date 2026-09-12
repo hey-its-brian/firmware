@@ -1,5 +1,6 @@
 #include "core/bus_HAL.h"
 #include "core/powerSave.h"
+#include "core/display.h"
 #include "core/utils.h"
 #include <M5Unified.h>
 #include <interface.h>
@@ -109,9 +110,19 @@ void InputHandler(void) {
 
     if (touched) {
         tm = millis();
-        // M5GFX already applies the display rotation to touch coordinates.
-        touchPoint.x = t.x;
-        touchPoint.y = t.y;
+        // M5GFX already applies the display rotation to touch coordinates. Bruce draws into
+        // a rectangular viewport centred on the round panel (ROUND_DISPLAY), so shift the
+        // touch into viewport space and clamp taps on the curved margins to the nearest edge.
+        int x = t.x - tft.offsetX();
+        int y = t.y - tft.offsetY();
+        int maxX = tft.width() - 1;
+        int maxY = tft.height() - 1;
+        if (x < 0) x = 0;
+        if (y < 0) y = 0;
+        if (x > maxX) x = maxX;
+        if (y > maxY) y = maxY;
+        touchPoint.x = x;
+        touchPoint.y = y;
         touchPoint.pressed = true;
         touchHeatMap(touchPoint);
     }

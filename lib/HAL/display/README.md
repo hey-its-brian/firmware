@@ -386,3 +386,22 @@ Example:
 ```c
 #define USE_M5GFX 1
 ```
+
+### Round panels (ROUND_DISPLAY)
+
+Bruce lays every screen out as a rectangle, so on a round panel the corners of the status bar,
+menus and footer fall outside the glass. Setting `ROUND_DISPLAY` makes the M5GFX HAL draw into a
+`TFT_WIDTH` x `TFT_HEIGHT` rectangle centred on the physical panel: every coordinate is shifted
+by the centring offset and a clip rect keeps text wrapping inside the rectangle. Pick the largest
+rectangle whose half-diagonal is smaller than the panel radius. `drawScreenFrame()` then draws a
+ring at the panel edge instead of the usual rounded rectangle, and `tft.offsetX()` /
+`tft.offsetY()` let the board's touch handler translate panel touches into viewport space.
+
+Example (M5Stack Dial, 240x240 round panel):
+```c
+#define USE_M5GFX 1
+#define ROUND_DISPLAY 1
+#define TFT_WIDTH 150   // portrait width, becomes the height in landscape (ROTATION 1 or 3)
+#define TFT_HEIGHT 180
+```
+Only the M5GFX HAL implements `ROUND_DISPLAY` at the moment.

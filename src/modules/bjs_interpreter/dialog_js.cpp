@@ -191,7 +191,7 @@ JSValue native_dialogViewFile(JSContext *ctx, JSValue *this_val, int argc, JSVal
 
 JSValue native_dialogViewText(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     if (argc < 1 || !JS_IsString(ctx, argv[0])) return JS_UNDEFINED;
-    tft.drawRoundRect(5, 5, tftWidth - 10, tftHeight - 10, 5, bruceConfig.priColor);
+    drawScreenFrame(bruceConfig.priColor);
     uint8_t padY = 10;
     if (argc > 1 && JS_IsString(ctx, argv[1])) {
         JSCStringBuf sb;

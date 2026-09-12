@@ -28,12 +28,14 @@ Build with `pio run -e m5stack-dial`, flash with `pio run -e m5stack-dial -t upl
 
 - Display and touch go through M5Unified / M5GFX, which auto-detects the Dial.
   No TFT_eSPI config is needed.
+- The panel is round, so `ROUND_DISPLAY` tells the M5GFX HAL to draw Bruce's
+  rectangular UI into a 180x150 landscape viewport centred on the glass and to
+  replace the rounded-rectangle frame with a ring at the panel edge. See
+  `lib/HAL/display/README.md`. Touch coordinates are shifted into that viewport
+  in `interface.cpp`; taps on the curved margins snap to the nearest edge.
 - The user I2C bus defaults to the internal bus so the built-in RFID reader works
   with the "M5 RFID2" module setting out of the box. Change the I2C pins in
   Config > Pins to 13 / 15 to use a Grove unit on Port A instead.
 - The Dial has no battery gauge, so the status bar battery icon is hidden.
 - The bit-banged SPI bus for CC1101 / NRF24 / SD modules spans both Grove ports:
   SCK 15, MOSI 1, MISO 2, CS 13. Nothing else can use those ports at the same time.
-- The round panel clips the corners of the 240x240 framebuffer, so the "[ x ]"
-  Esc label at the top left and the touch footer edges are partly hidden.
-  The touch zones still work.

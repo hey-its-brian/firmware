@@ -621,7 +621,7 @@ String loopSD(FS &fs, bool filePicker, const String &allowed_ext, String rootPat
     String PreFolder = rootPath;
     tft.drawPixel(0, 0, 0);
     tft.fillScreen(bruceConfig.bgColor); // TODO: Does only the T-Embed CC1101 need this?
-    tft.drawRoundRect(5, 5, tftWidth - 10, tftHeight - 10, 5, bruceConfig.priColor);
+    drawScreenFrame(bruceConfig.priColor);
     if (&fs == &SD) {
         if (!setupSdCard()) {
             displayError("Fail Mounting SD", true);
@@ -649,7 +649,7 @@ String loopSD(FS &fs, bool filePicker, const String &allowed_ext, String rootPat
             if (strcmp(PreFolder.c_str(), Folder.c_str()) != 0 || reload) {
                 index = 0;
                 tft.fillScreen(bruceConfig.bgColor);
-                tft.drawRoundRect(5, 5, tftWidth - 10, tftHeight - 10, 5, bruceConfig.priColor);
+                drawScreenFrame(bruceConfig.priColor);
                 Serial.println("reload to read: " + Folder);
                 readFs(fs, Folder, allowed_ext);
                 PreFolder = Folder;
@@ -777,7 +777,7 @@ String loopSD(FS &fs, bool filePicker, const String &allowed_ext, String rootPat
                         vTaskDelay(pdMS_TO_TICKS(1));
                     } // wait for SEL release to avoid repeated activations
                     loopOptions(options);
-                    tft.drawRoundRect(5, 5, tftWidth - 10, tftHeight - 10, 5, bruceConfig.priColor);
+                    drawScreenFrame(bruceConfig.priColor);
                     reload = true;
                     redraw = true;
                 } else if (fileList[index].folder == false && fileList[index].operation == false) {
@@ -793,7 +793,7 @@ String loopSD(FS &fs, bool filePicker, const String &allowed_ext, String rootPat
                         vTaskDelay(pdMS_TO_TICKS(1));
                     } // wait for SEL release to avoid repeated activations
                     loopOptions(options);
-                    tft.drawRoundRect(5, 5, tftWidth - 10, tftHeight - 10, 5, bruceConfig.priColor);
+                    drawScreenFrame(bruceConfig.priColor);
                     reload = true;
                     redraw = true;
                 }
@@ -970,7 +970,7 @@ String loopSD(FS &fs, bool filePicker, const String &allowed_ext, String rootPat
                         result = filepath;
                         break;
                     }
-                    tft.drawRoundRect(5, 5, tftWidth - 10, tftHeight - 10, 5, bruceConfig.priColor);
+                    drawScreenFrame(bruceConfig.priColor);
                     reload = true;
                     redraw = true;
                 } else {

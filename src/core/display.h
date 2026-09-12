@@ -180,6 +180,9 @@ Opt_Coord drawOptions(
 void drawSubmenu(int index, std::vector<Option> &options, const char *title);
 
 void drawStatusBar();
+// Frame around the usable screen area: a rounded rectangle on normal panels, a ring that
+// follows the physical edge on ROUND_DISPLAY boards.
+void drawScreenFrame(uint16_t color = bruceConfig.priColor);
 void drawMainBorder(bool clear = true);
 void drawMainBorderWithTitle(const String &title, bool clear = true);
 void printTitle(const String &title);

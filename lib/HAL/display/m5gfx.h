@@ -97,6 +97,14 @@ public:
     int16_t fontHeight(int16_t font = 1) const;
     lgfx::LGFX_Device *native();
 
+    // Viewport helpers (see ROUND_DISPLAY in README.md). Offsets are zero on rectangular panels.
+    int16_t offsetX() const { return _ox; }
+    int16_t offsetY() const { return _oy; }
+    // Draws a ring just inside the physical panel edge, ignoring the viewport.
+    void drawRoundBorder(uint16_t color);
+    // Draws a horizontal line at viewport row y spanning the full width of the circle.
+    void drawRoundChord(int16_t y, uint16_t color);
+
 private:
     template <typename Ptr> void pushImageFallback(int32_t x, int32_t y, int32_t w, int32_t h, Ptr data) {
         if (!data) return;
@@ -104,12 +112,16 @@ private:
             for (int32_t col = 0; col < w; ++col) {
                 uint16_t color = data[row * w + col];
                 if (_swapBytes) color = static_cast<uint16_t>((color >> 8) | (color << 8));
-                M5.Display.drawPixel(x + col, y + row, color);
+                M5.Display.drawPixel(x + col + _ox, y + row + _oy, color);
             }
         }
     }
 
     int16_t drawAlignedString(const String &s, int32_t x, int32_t y, uint8_t datum);
+    void applyViewport();
+
+    static int16_t _ox;
+    static int16_t _oy;
 
     uint16_t _height = TFT_HEIGHT;
     uint16_t _width = TFT_WIDTH;

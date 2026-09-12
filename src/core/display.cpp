@@ -918,13 +918,25 @@ void drawSubmenu(int index, std::vector<Option> &options, const char *title) {
 #endif
 }
 
+void drawScreenFrame(uint16_t color) {
+#if defined(ROUND_DISPLAY)
+    tft.drawRoundBorder(color);
+#else
+    tft.drawRoundRect(5, 5, tftWidth - 10, tftHeight - 10, 5, color);
+#endif
+}
+
 void drawStatusBar() {
     uint8_t bat = getBattery();
     if (bat > 0) drawBatteryStatus(bat);
 
     if (bruceConfig.theme.border) {
-        tft.drawRoundRect(5, 5, tftWidth - 10, tftHeight - 10, 5, bruceConfig.priColor);
+        drawScreenFrame(bruceConfig.priColor);
+#if defined(ROUND_DISPLAY)
+        tft.drawRoundChord(25, bruceConfig.priColor);
+#else
         tft.drawLine(5, 25, tftWidth - 6, 25, bruceConfig.priColor);
+#endif
     }
 
     if (clock_set) {
@@ -1116,7 +1128,7 @@ Opt_Coord listFiles(int index, std::vector<FileList> fileList) {
     tft.drawPixel(0, 0, bruceConfig.bgColor);
     if (index == 0) {
         tft.fillScreen(bruceConfig.bgColor);
-        tft.drawRoundRect(5, 5, tftWidth - 10, tftHeight - 10, 5, bruceConfig.priColor);
+        drawScreenFrame(bruceConfig.priColor);
     }
     tft.setCursor(10, 10);
     tft.setTextSize(FM);
