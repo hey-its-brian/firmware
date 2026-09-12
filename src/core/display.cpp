@@ -799,20 +799,15 @@ Opt_Coord drawOptions(
     for (i = 0; i < options.size(); i++) {
         if (i >= init) {
             int16_t cursorY = tft.getCursorY();
-            // Erase previously highlited element,
-            if (i == last_index) {
-                tft.fillRoundRect(
-                    MENU_MARGIN_X + 2, cursorY + MENU_ROW_PAD / 2, MENU_BOX_W - 4, FM * LH + MENU_ROW_PAD / 2, 3,
-                    bruceConfig.bgColor
-                );
-            }
-            // Draw selection highlight bar
-            if (i == index) {
-                tft.fillRoundRect(
-                    MENU_MARGIN_X + 2, cursorY + MENU_ROW_PAD / 2, MENU_BOX_W - 4, FM * LH + MENU_ROW_PAD / 2, 3,
-                    bruceConfig.priColor
-                );
-            }
+            // Highlight bar centred on the text row. Every row repaints its bar area (bg
+            // colour when not selected) so a bar left behind by a scrolled list is always
+            // erased, whatever row it used to sit on.
+            int16_t barY = cursorY + MENU_ROW_PAD / 2;
+            int16_t barH = FM * LH + MENU_ROW_PAD - 2;
+            tft.fillRoundRect(
+                MENU_MARGIN_X + 2, barY, MENU_BOX_W - 4, barH, 3,
+                i == index ? bruceConfig.priColor : bruceConfig.bgColor
+            );
 
             if (options[i].selected) tft.setTextColor(selcolor, bgcolor); // if selected, change Text color
             else tft.setTextColor(fgcolor, bgcolor);
