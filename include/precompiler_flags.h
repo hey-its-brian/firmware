@@ -78,6 +78,19 @@
 #ifndef ROTATION
   #define ROTATION 1
 #endif
+#ifndef TOUCH_FOOTER_HEIGHT  // Height reserved for the PREV/SEL/NEXT touch footer.
+  #if defined(HAS_TOUCH)     // Boards with another navigation input (e.g. an encoder) can
+    #define TOUCH_FOOTER_HEIGHT 20  // set it to 0 to hide the footer and reclaim the space.
+  #else
+    #define TOUCH_FOOTER_HEIGHT 0
+  #endif
+#endif
+#ifndef MENU_ROW_PAD         // Extra vertical pixels between rows of the list menu (drawOptions)
+  #define MENU_ROW_PAD 4
+#endif
+#ifndef MENU_MARGIN_FRACTION // Horizontal margin of the list menu box, as a fraction of tftWidth
+  #define MENU_MARGIN_FRACTION 0.10
+#endif
 #ifndef	TFT_WIDTH
   #define TFT_WIDTH 240
 #endif

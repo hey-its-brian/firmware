@@ -89,18 +89,10 @@ int gsetRotation(bool set) {
 
     if (result & 0b01) { // if 1 or 3
         tftWidth = TFT_HEIGHT;
-#if defined(HAS_TOUCH)
-        tftHeight = TFT_WIDTH - 20;
-#else
-        tftHeight = TFT_WIDTH;
-#endif
+        tftHeight = TFT_WIDTH - TOUCH_FOOTER_HEIGHT;
     } else { // if 2 or 0
         tftWidth = TFT_WIDTH;
-#if defined(HAS_TOUCH)
-        tftHeight = TFT_HEIGHT - 20;
-#else
-        tftHeight = TFT_HEIGHT;
-#endif
+        tftHeight = TFT_HEIGHT - TOUCH_FOOTER_HEIGHT;
     }
     return result;
 }

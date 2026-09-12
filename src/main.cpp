@@ -154,12 +154,9 @@ tft_logger tft = tft_logger(); // Invoke custom library
 tft_sprite sprite = tft_sprite(&tft);
 tft_sprite draw = tft_sprite(&tft);
 volatile int tftWidth = TFT_HEIGHT;
-#ifdef HAS_TOUCH
-volatile int tftHeight =
-    TFT_WIDTH - 20; // 20px to draw the TouchFooter(), were the btns are being read in touch devices.
-#else
-volatile int tftHeight = TFT_WIDTH;
-#endif
+// TOUCH_FOOTER_HEIGHT (20px on touch devices) is reserved for the TouchFooter(), where the
+// btns are being read in touch devices.
+volatile int tftHeight = TFT_WIDTH - TOUCH_FOOTER_HEIGHT;
 #else
 tft_logger tft;
 SerialDisplayClass &sprite = tft;
@@ -248,11 +245,7 @@ void begin_tft() {
     tft.invertDisplay(bruceConfig.colorInverted);
     tft.setRotation(bruceConfigPins.rotation);
     tftWidth = tft.width();
-#ifdef HAS_TOUCH
-    tftHeight = tft.height() - 20;
-#else
-    tftHeight = tft.height();
-#endif
+    tftHeight = tft.height() - TOUCH_FOOTER_HEIGHT;
     resetTftDisplay();
     setBrightness(bruceConfig.bright, false);
 }

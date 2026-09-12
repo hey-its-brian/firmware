@@ -8,7 +8,11 @@
 #include <interface.h> //for charging ischarging to print charging indicator
 #include <memory>
 
-#define MAX_MENU_SIZE (int)(tftHeight / 25)
+// List menu (drawOptions) geometry. MENU_ROW_PAD and MENU_MARGIN_FRACTION are board tunables.
+#define MENU_ROW_H (FM * 8 + MENU_ROW_PAD)
+#define MENU_MARGIN_X (int)(tftWidth * MENU_MARGIN_FRACTION)
+#define MENU_BOX_W (tftWidth - 2 * MENU_MARGIN_X)
+#define MAX_MENU_SIZE (int)(tftHeight / (MENU_ROW_H + 5))
 
 // Send the ST7789 into or out of sleep mode
 void panelSleep(bool on) {
@@ -65,7 +69,7 @@ void displayScrollingText(const String &text, Opt_Coord &coord, bool highlight) 
 ** Description:   Draw touch screen footer
 ***************************************************************************************/
 void TouchFooter(uint16_t color) {
-#if defined(HAS_TOUCH)
+#if defined(HAS_TOUCH) && TOUCH_FOOTER_HEIGHT > 0
     tft.drawRoundRect(5, tftHeight + 2, tftWidth - 10, 43, 5, color);
     tft.setTextColor(color);
     tft.setTextSize(FM);
@@ -550,12 +554,8 @@ int loopOptions(
     if (options.size() > MAX_MENU_SIZE) { menuSize = MAX_MENU_SIZE; }
     if (index > 0)
         tft.fillRoundRect(
-            tftWidth * 0.10,
-            tftHeight / 2 - menuSize * (FM * 8 + 4) / 2 - 5,
-            tftWidth * 0.8,
-            (FM * 8 + 4) * menuSize + 10,
-            5,
-            bruceConfig.bgColor
+            MENU_MARGIN_X, tftHeight / 2 - menuSize * MENU_ROW_H / 2 - 5, MENU_BOX_W, MENU_ROW_H * menuSize + 10,
+            5, bruceConfig.bgColor
         );
     if (index >= options.size()) index = 0;
     bool firstRender = true;
@@ -774,24 +774,15 @@ Opt_Coord drawOptions(
     // Uncomment to update the statusBar (causes flickering)
     // drawStatusBar();
 
-    int32_t optionsTopY = tftHeight / 2 - menuSize * (FM * 8 + 4) / 2 - 5;
+    int32_t optionsTopY = tftHeight / 2 - menuSize * MENU_ROW_H / 2 - 5;
     tft.drawPixel(0, 0, bruceConfig.bgColor);
     if (firstRender) {
-        tft.fillRoundRect(
-            tftWidth * 0.10, optionsTopY, tftWidth * 0.8, (FM * 8 + 4) * menuSize + 10, 5, bgcolor
-        );
-        tft.drawRoundRect(
-            tftWidth * 0.10,
-            tftHeight / 2 - menuSize * (FM * 8 + 4) / 2 - 5,
-            tftWidth * 0.8,
-            (FM * 8 + 4) * menuSize + 10,
-            5,
-            fgcolor
-        );
+        tft.fillRoundRect(MENU_MARGIN_X, optionsTopY, MENU_BOX_W, MENU_ROW_H * menuSize + 10, 5, bgcolor);
+        tft.drawRoundRect(MENU_MARGIN_X, optionsTopY, MENU_BOX_W, MENU_ROW_H * menuSize + 10, 5, fgcolor);
     }
     tft.setTextColor(fgcolor, bgcolor);
     tft.setTextSize(FM);
-    tft.setCursor(tftWidth * 0.10 + 5, tftHeight / 2 - menuSize * (FM * 8 + 4) / 2);
+    tft.setCursor(MENU_MARGIN_X + 5, tftHeight / 2 - menuSize * MENU_ROW_H / 2);
 
     int i = 0;
     int init = 0;
@@ -811,13 +802,15 @@ Opt_Coord drawOptions(
             // Erase previously highlited element,
             if (i == last_index) {
                 tft.fillRoundRect(
-                    tftWidth * 0.10 + 2, cursorY + 2, tftWidth * 0.8 - 4, FM * LH + 2, 3, bruceConfig.bgColor
+                    MENU_MARGIN_X + 2, cursorY + MENU_ROW_PAD / 2, MENU_BOX_W - 4, FM * LH + MENU_ROW_PAD / 2, 3,
+                    bruceConfig.bgColor
                 );
             }
             // Draw selection highlight bar
             if (i == index) {
                 tft.fillRoundRect(
-                    tftWidth * 0.10 + 2, cursorY + 2, tftWidth * 0.8 - 4, FM * LH + 2, 3, bruceConfig.priColor
+                    MENU_MARGIN_X + 2, cursorY + MENU_ROW_PAD / 2, MENU_BOX_W - 4, FM * LH + MENU_ROW_PAD / 2, 3,
+                    bruceConfig.priColor
                 );
             }
 
@@ -828,18 +821,18 @@ Opt_Coord drawOptions(
             String text = "";
             if (i == index) {
                 text += ">";
-                coord.x = tftWidth * 0.10 + 5 + FM * LW;
-                coord.y = tft.getCursorY() + 4;
-                coord.size = (tftWidth * 0.8 - 10) / (LW * FM) - 1;
+                coord.x = MENU_MARGIN_X + 5 + FM * LW;
+                coord.y = tft.getCursorY() + MENU_ROW_PAD;
+                coord.size = (MENU_BOX_W - 10) / (LW * FM) - 1;
                 coord.fgcolor = fgcolor;
                 coord.bgcolor = bgcolor;
             } else text += " ";
             text += String(options[i].label) + "              ";
-            tft.setCursor(tftWidth * 0.10 + 5, tft.getCursorY() + 4);
+            tft.setCursor(MENU_MARGIN_X + 5, tft.getCursorY() + MENU_ROW_PAD);
 
             // Draw text with appropriate colors for selection
             if (i == index) { tft.setTextColor(bgcolor, bruceConfig.priColor); }
-            tft.println(text.substring(0, (tftWidth * 0.8 - 10) / (LW * FM) - 1));
+            tft.println(text.substring(0, (MENU_BOX_W - 10) / (LW * FM) - 1));
 
             // Reset text color for next item
             tft.setTextColor(fgcolor, bgcolor);
@@ -877,7 +870,7 @@ void drawSubmenu(int index, std::vector<Option> &options, const char *title) {
     int middle_down = middle + (tftHeight - 42) / 3 - FM * LH / 2;
 
     tft.setTextSize(FM);
-#if defined(HAS_TOUCH)
+#if defined(HAS_TOUCH) && TOUCH_FOOTER_HEIGHT > 0
     tft.drawCentreString("/\\", tftWidth / 2, middle_up - (FM * LH + 6), 1);
 #endif
     // Previous item
@@ -911,7 +904,9 @@ void drawSubmenu(int index, std::vector<Option> &options, const char *title) {
     tft.fillRect(tftWidth - 5, index * tftHeight / menuSize, 5, tftHeight / menuSize, bruceConfig.priColor);
 
 #if defined(HAS_TOUCH)
+#if TOUCH_FOOTER_HEIGHT > 0
     tft.drawCentreString("\\/", tftWidth / 2, middle_down + (FM * LH + 6), 1);
+#endif
     tft.setTextColor(getColorVariation(bruceConfig.priColor), bruceConfig.bgColor);
     tft.drawString("[ x ]", 7, 7, 1);
     TouchFooter();
